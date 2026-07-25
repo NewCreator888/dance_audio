@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Audio Share</title>
+    <style>
+        body{
+            font-family:Arial,sans-serif;
+            max-width:600px;
+            margin:50px auto;
+            text-align:center;
+        }
+        button{
+            padding:10px 20px;
+            margin-top:10px;
+        }
+        #link{
+            margin-top:20px;
+            word-break:break-all;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Upload Audio</h2>
+
+<input type="file" id="audio" accept="audio/*">
+<br>
+<button onclick="upload()">Upload</button>
+
+<p id="status"></p>
+<div id="link"></div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "XXXX",
+  appId: "XXXX"
+};
+
+const app = initializeApp(firebaseConfig);
+const storage = getStorage(app);
+
+window.upload = async function(){
+
+    const file = document.getElementById("audio").files[0];
+
+    if(!file){
+        alert("Choose an audio file.");
+        return;
+    }
+
+    document.getElementById("status").innerText="Uploading...";
+
+    const storageRef = ref(storage, "audio/" + Date.now() + "_" + file.name);
+
+    await uploadBytes(storageRef,file);
+
+    const url = await getDownloadURL(storageRef);
+
+    document.getElementById("status").innerText="Upload Complete";
+
+    document.getElementById("link").innerHTML=
+    `
+    <input value="${url}" style="width:100%" readonly>
+    <br><br>
+    <a href="${url}" target="_blank">Open Audio</a>
+    `;
+
+}
+
+</script>
+
+</body>
+</html>
